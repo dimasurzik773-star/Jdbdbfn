@@ -1,1235 +1,385 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AURA — Магазин одежды</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    }
-                }
-            }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AURA — Магазин одежды</title>
+  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
+  <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)" />
+  <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin />
+  <link href="[https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap](https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap)" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] }
         }
-    </script>
-    <style>
-        html { scroll-behavior: smooth; }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        .custom-scroll::-webkit-scrollbar { width: 5px; }
-        .custom-scroll::-webkit-scrollbar-track { background: #f4f4f5; }
-        .custom-scroll::-webkit-scrollbar-thumb { background: #a1a1aa; border-radius: 3px; }
-        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #52525b; }
-    </style>
+      }
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
 </head>
-<body class="bg-white text-neutral-950 font-sans antialiased selection:bg-neutral-900 selection:text-white flex flex-col min-h-screen">
+<body class="bg-white text-neutral-950 font-sans antialiased selection:bg-neutral-950 selection:text-white">
+  <div class="bg-neutral-950 text-white text-[11px] sm:text-xs font-medium tracking-wide text-center py-2 px-3">
+    Отправка Новой Почтой по всей Украине · Оплата при получении или картой · AURA
+  </div>
 
-    <!-- 1. ВЕРХНЯЯ ИНФО-ПОЛОСА -->
-    <div class="bg-neutral-950 text-white text-[11px] sm:text-xs font-medium tracking-wide text-center py-2 px-4">
-        Отправка Новой Почтой по всей Украине • Оплата при получении или картой • Обмен 14 дней
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-neutral-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <a href="#" onclick="resetFilters()" class="text-2xl sm:text-3xl font-black tracking-[0.22em] text-neutral-950">
+          AURA
+        </a>
+
+        <div class="flex-1 max-w-md relative">
+          <input
+            type="text"
+            id="searchInput"
+            oninput="renderCatalog()"
+            placeholder="Поиск: худи, оверсайз, куртка, IMG..."
+            class="w-full pl-3.5 pr-16 py-2 text-sm bg-neutral-100 focus:bg-white border border-transparent focus:border-neutral-300 rounded-full outline-none transition"
+          />
+          <button
+            id="clearSearchBtn"
+            type="button"
+            onclick="clearSearch()"
+            class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-xs text-neutral-500 hover:text-neutral-950"
+          >
+            Сброс
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onclick="toggleCart(true)"
+          class="relative px-3.5 py-2 rounded-full bg-neutral-950 text-white text-xs sm:text-sm font-medium hover:bg-neutral-800 transition shrink-0"
+        >
+          Корзина <span id="cartCount" class="ml-1 px-1.5 py-0.5 rounded-full bg-white text-neutral-950 text-[11px] font-bold">0</span>
+        </button>
+      </div>
+
+      <div id="categoryBar" class="flex items-center gap-2 py-2.5 overflow-x-auto no-scrollbar border-t border-neutral-100"></div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Каталог AURA</h1>
+        <p id="catalogMeta" class="text-sm text-neutral-500 mt-1">Загрузка витрины...</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          onclick="shufflePhotos()"
+          class="px-3.5 py-2 text-xs font-medium rounded-full border border-neutral-300 hover:border-neutral-950 transition"
+        >
+          Перетасовать фото
+        </button>
+        <button
+          type="button"
+          onclick="resetFilters()"
+          class="px-3.5 py-2 text-xs font-medium rounded-full bg-neutral-100 hover:bg-neutral-200 transition"
+        >
+          Все товары
+        </button>
+      </div>
     </div>
 
-    <!-- 2. ШАПКА (STICKY HEADER) -->
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-neutral-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16 sm:h-20 gap-3 sm:gap-6">
-                
-                <!-- Логотип строго AURA -->
-                <a href="#" onclick="resetAllFilters()" class="flex items-center flex-shrink-0 group">
-                    <span class="text-2xl sm:text-3xl font-black tracking-[0.22em] text-neutral-950 group-hover:opacity-75 transition-opacity">AURA</span>
-                </a>
+    <div id="catalogGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6"></div>
+  </main>
 
-                <!-- Поиск -->
-                <div class="flex-1 max-w-md relative">
-                    <svg class="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                    </svg>
-                    <input
-                        type="text"
-                        id="searchInput"
-                        placeholder="Поиск: тигр, скорпион, manto, ART-..."
-                        class="w-full pl-10 pr-8 py-2.5 bg-neutral-100 focus:bg-white border border-transparent focus:border-neutral-900 rounded-full text-xs sm:text-sm outline-none transition-all"
-                    >
-                    <button
-                        id="clearSearchBtn"
-                        onclick="clearSearch()"
-                        class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-900"
-                        aria-label="Очистить поиск"
-                    >
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                        </svg>
-                    </button>
-                </div>
-
-                <!-- Кнопка корзины -->
-                <button
-                    onclick="openCart()"
-                    class="relative flex items-center gap-2 px-3.5 sm:px-5 py-2.5 rounded-full bg-neutral-950 hover:bg-neutral-800 text-white transition-all active:scale-95 flex-shrink-0 shadow-sm"
-                    aria-label="Открыть корзину"
-                >
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
-                    </svg>
-                    <span class="hidden sm:inline text-xs font-bold uppercase tracking-wider">Корзина</span>
-                    <span
-                        id="cartBadge"
-                        class="min-w-[20px] h-5 px-1.5 rounded-full bg-white text-neutral-950 text-[11px] font-extrabold flex items-center justify-center"
-                    >0</span>
-                </button>
-            </div>
+  <!-- Модалка корзины -->
+  <div id="cartDrawer" class="fixed inset-0 z-50 hidden">
+    <div onclick="toggleCart(false)" class="absolute inset-0 bg-black/50 backdrop-blur-xs"></div>
+    <aside class="relative ml-auto w-full max-w-md h-full bg-white flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-neutral-200">
+        <h2 class="text-lg font-bold">Корзина</h2>
+        <button type="button" onclick="toggleCart(false)" class="text-sm text-neutral-500 hover:text-neutral-950">Закрыть</button>
+      </div>
+      <div id="cartItems" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+      <div class="p-5 border-t border-neutral-200 bg-neutral-50 space-y-3">
+        <div class="flex items-center justify-between text-base font-bold">
+          <span>Итого</span>
+          <span id="cartTotal">0 грн</span>
         </div>
-    </header>
-
-    <!-- 3. МИНИМАЛИСТИЧНЫЙ HERO-БАННЕР -->
-    <section class="bg-neutral-50 border-b border-neutral-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
-            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-                <div class="max-w-2xl">
-                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-neutral-300 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em] text-neutral-700 mb-4">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                        AURA • Сезон FW 26/27
-                    </span>
-                    <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-neutral-950 leading-[1.08] mb-3">
-                        Streetwear коллекция<br>Hugo Boss · MANTO · NB · C.P.
-                    </h1>
-                    <p class="text-neutral-600 text-sm sm:text-base leading-relaxed">
-                        Тёплые худи на флисе, лёгкая тринитка петля, зип-худи и карго-костюмы. Плотная ткань и чёткий DTF-принт.
-                    </p>
-                </div>
-                <div class="flex flex-wrap items-center gap-3">
-                    <a href="#catalog" class="px-7 py-3 rounded-full bg-neutral-950 hover:bg-neutral-800 text-white text-xs font-bold uppercase tracking-widest transition-all">
-                        Все 20 моделей
-                    </a>
-                    <button onclick="setCategory('Костюм C.P. Company'); document.getElementById('catalog').scrollIntoView();" class="px-6 py-3 rounded-full bg-white border border-neutral-300 hover:border-neutral-950 text-neutral-950 text-xs font-bold uppercase tracking-widest transition-all">
-                        Костюм C.P. Company
-                    </button>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- 4. ОСНОВНОЙ КАТАЛОГ -->
-    <main id="catalog" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 scroll-mt-20">
-
-        <!-- Панель фильтров и сортировки -->
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-neutral-200 mb-8">
-            <!-- Вкладки категорий -->
-            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="categoryTabs">
-                <!-- Генерируется через JS -->
-            </div>
-
-            <!-- Счётчик и сортировка -->
-            <div class="flex items-center justify-between lg:justify-end gap-4 flex-shrink-0">
-                <span id="resultsCount" class="text-xs font-semibold text-neutral-500">20 товаров</span>
-                <select
-                    id="sortSelect"
-                    onchange="renderProducts()"
-                    class="bg-neutral-100 hover:bg-neutral-200/70 border border-transparent focus:border-neutral-950 rounded-full px-4 py-2 text-xs font-bold text-neutral-900 outline-none cursor-pointer transition-colors"
-                >
-                    <option value="default">По умолчанию</option>
-                    <option value="price-asc">Сначала дешевле</option>
-                    <option value="price-desc">Сначала дороже</option>
-                </select>
-            </div>
-        </div>
-
-        <!-- Сетка товаров -->
-        <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-5 gap-y-8">
-            <!-- Генерируется через JS -->
-        </div>
-
-        <!-- Пустой результат -->
-        <div id="emptyState" class="hidden text-center py-20 px-4 bg-neutral-50 rounded-3xl border border-neutral-200">
-            <p class="text-lg font-bold text-neutral-950 mb-1">Модели не найдены</p>
-            <p class="text-sm text-neutral-500 mb-6">Попробуйте изменить запрос или сбросить фильтр категорий.</p>
-            <button onclick="resetAllFilters()" class="px-6 py-2.5 rounded-full bg-neutral-950 text-white text-xs font-bold uppercase tracking-widest hover:bg-neutral-800 transition-colors">
-                Показать все товары
-            </button>
-        </div>
-    </main>
-
-    <!-- 5. ПОДВАЛ -->
-    <footer class="bg-neutral-950 text-neutral-300 mt-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-                <div>
-                    <div class="text-2xl font-black tracking-[0.22em] text-white mb-4">AURA</div>
-                    <p class="text-xs text-neutral-400 leading-relaxed max-w-xs">
-                        Интернет-магазин уличной и спортивной одежды. Плотные ткани, чёткие принты и быстрая отправка по всей Украине.
-                    </p>
-                </div>
-                <div>
-                    <h4 class="text-xs font-bold uppercase tracking-widest text-white mb-4">Доставка и оплата</h4>
-                    <ul class="space-y-2 text-xs text-neutral-400">
-                        <li>• Новая Почта (1–2 дня)</li>
-                        <li>• Наложенный платёж / оплата картой</li>
-                        <li>• Обмен и возврат в течение 14 дней</li>
-                        <li>• Помощь с подбором размера</li>
-                    </ul>
-                </div>
-                <div>
-                    <h4 class="text-xs font-bold uppercase tracking-widest text-white mb-4">Контакты</h4>
-                    <ul class="space-y-2 text-xs text-neutral-400">
-                        <li>Онлайн-магазин AURA</li>
-                        <li>Приём заказов: 24/7 онлайн</li>
-                        <li>Поддержка: ежедневно с 09:00 до 21:00</li>
-                    </ul>
-                </div>
-                <div>
-                    <h4 class="text-xs font-bold uppercase tracking-widest text-white mb-4">График отправок</h4>
-                    <p class="text-xs text-neutral-400 leading-relaxed">
-                        Пн–Сб: отправка в день заказа при оформлении до 16:00.<br>
-                        Вс: приём заявок на понедельник.
-                    </p>
-                </div>
-            </div>
-            <div class="mt-10 pt-6 border-t border-neutral-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-neutral-500">
-                <p>© 2026 AURA. Все права защищены.</p>
-                <p>Все цены указаны в гривнах (₴).</p>
-            </div>
-        </div>
-    </footer>
-
-    <!-- 6. МОДАЛЬНОЕ ОКНО БЫСТРОГО ПРОСМОТРА (QUICK VIEW) -->
-    <div id="quickViewModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-neutral-950/70 backdrop-blur-sm">
-        <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[92vh] overflow-y-auto shadow-2xl relative">
-            <button
-                onclick="closeQuickView()"
-                class="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-white/95 hover:bg-neutral-100 text-neutral-950 flex items-center justify-center shadow-md transition-colors"
-                aria-label="Закрыть"
-            >
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                </svg>
-            </button>
-            <div id="quickViewContent" class="p-6 sm:p-8">
-                <!-- Контент подставляется через JS -->
-            </div>
-        </div>
-    </div>
-
-    <!-- 7. ВЫДВИЖНАЯ КОРЗИНА (SLIDE-OUT CART) -->
-    <div id="cartOverlay" class="fixed inset-0 z-50 hidden bg-neutral-950/60 backdrop-blur-sm transition-opacity" onclick="closeCart()"></div>
-    <aside id="cartDrawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white shadow-2xl transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
-        <!-- Шапка корзины -->
-        <div class="px-6 py-5 border-b border-neutral-200 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-                <h2 class="text-base font-black uppercase tracking-widest text-neutral-950">Корзина</h2>
-                <span id="cartDrawerCount" class="px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-800 text-xs font-bold">0</span>
-            </div>
-            <button onclick="closeCart()" class="p-2 rounded-full hover:bg-neutral-100 text-neutral-600 transition-colors" aria-label="Закрыть корзину">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                </svg>
-            </button>
-        </div>
-
-        <!-- Тело корзины -->
-        <div class="flex-1 overflow-y-auto custom-scroll p-6">
-            <!-- Пустая корзина -->
-            <div id="cartEmpty" class="text-center py-20">
-                <p class="text-base font-bold text-neutral-950 mb-1">Ваша корзина пуста</p>
-                <p class="text-xs text-neutral-500 mb-6">Выберите понравившиеся модели и размеры в каталоге.</p>
-                <button onclick="closeCart()" class="px-6 py-2.5 rounded-full bg-neutral-950 text-white text-xs font-bold uppercase tracking-widest hover:bg-neutral-800 transition-colors">
-                    Перейти в каталог
-                </button>
-            </div>
-
-            <!-- Список товаров -->
-            <div id="cartItemsList" class="space-y-4"></div>
-
-            <!-- Форма оформления заказа -->
-            <form id="checkoutForm" onsubmit="submitOrder(event)" class="hidden mt-8 pt-6 border-t border-neutral-200 space-y-4">
-                <h3 class="text-xs font-black uppercase tracking-widest text-neutral-950">Оформление заказа</h3>
-
-                <div>
-                    <label class="block text-[11px] font-bold uppercase tracking-wider text-neutral-500 mb-1">Имя и фамилия *</label>
-                    <input type="text" id="custName" placeholder="Александр Коваленко" class="w-full px-4 py-2.5 rounded-xl border border-neutral-300 text-sm outline-none focus:border-neutral-950 transition-colors">
-                </div>
-
-                <div>
-                    <label class="block text-[11px] font-bold uppercase tracking-wider text-neutral-500 mb-1">Телефон *</label>
-                    <input type="tel" id="custPhone" placeholder="+38 (099) 000-00-00" class="w-full px-4 py-2.5 rounded-xl border border-neutral-300 text-sm outline-none focus:border-neutral-950 transition-colors">
-                </div>
-
-                <div>
-                    <label class="block text-[11px] font-bold uppercase tracking-wider text-neutral-500 mb-1">Город и отделение Новой Почты *</label>
-                    <input type="text" id="custAddress" placeholder="Харьков, Новая Почта №15" class="w-full px-4 py-2.5 rounded-xl border border-neutral-300 text-sm outline-none focus:border-neutral-950 transition-colors">
-                </div>
-
-                <div>
-                    <label class="block text-[11px] font-bold uppercase tracking-wider text-neutral-500 mb-1">Telegram / комментарий к заказу</label>
-                    <textarea id="custComment" rows="2" placeholder="@username или пожелания по цвету/доставке" class="w-full px-4 py-2.5 rounded-xl border border-neutral-300 text-sm outline-none focus:border-neutral-950 transition-colors resize-none"></textarea>
-                </div>
-
-                <div id="formError" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700"></div>
-            </form>
-
-            <!-- Успешное оформление -->
-            <div id="orderSuccess" class="hidden text-center py-10">
-                <div class="w-16 h-16 mx-auto mb-5 rounded-full bg-neutral-950 text-white flex items-center justify-center">
-                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
-                    </svg>
-                </div>
-                <h3 class="text-xl font-black text-neutral-950 mb-2">Заказ принят!</h3>
-                <p class="text-sm text-neutral-600 mb-4">
-                    Номер заказа в AURA: <span id="orderNumberDisplay" class="font-bold text-neutral-950 bg-neutral-100 px-2.5 py-1 rounded-lg">#AURA-0000</span>
-                </p>
-                <p class="text-xs text-neutral-500 leading-relaxed mb-8">
-                    Наш менеджер свяжется с вами в Telegram или по телефону для подтверждения размера, ткани и отправки Новой Почтой.
-                </p>
-                <button onclick="finishOrderAndClose()" class="w-full py-3.5 rounded-full bg-neutral-950 hover:bg-neutral-800 text-white text-xs font-bold uppercase tracking-widest transition-colors">
-                    Вернуться в магазин
-                </button>
-            </div>
-        </div>
-
-        <!-- Подвал корзины -->
-        <div id="cartFooter" class="hidden px-6 py-5 border-t border-neutral-200 bg-neutral-50">
-            <div class="flex items-center justify-between text-xs text-neutral-500 mb-1.5">
-                <span>Доставка</span>
-                <span class="font-semibold text-neutral-900">По тарифам Новой Почты</span>
-            </div>
-            <div class="flex items-center justify-between mb-4">
-                <span class="text-sm font-black uppercase tracking-wider text-neutral-950">Итого</span>
-                <span id="cartTotal" class="text-xl font-black text-neutral-950">0 ₴</span>
-            </div>
-            <button
-                type="submit"
-                form="checkoutForm"
-                class="w-full py-3.5 rounded-full bg-neutral-950 hover:bg-neutral-800 active:scale-[0.99] text-white text-xs font-bold uppercase tracking-widest transition-all"
-            >
-                Подтвердить заказ
-            </button>
-        </div>
+        <button
+          type="button"
+          onclick="checkoutDemo()"
+          class="w-full py-3 rounded-full bg-neutral-950 text-white text-sm font-semibold hover:bg-neutral-800 transition"
+        >
+          Оформить заказ
+        </button>
+      </div>
     </aside>
+  </div>
 
-    <!-- ТОСТ-УВЕДОМЛЕНИЕ -->
-    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-neutral-950 text-white px-5 py-3 rounded-full shadow-2xl flex items-center gap-2.5 text-xs font-bold tracking-wide opacity-0 pointer-events-none transition-all duration-300 translate-y-4">
-        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
-        </svg>
-        <span id="toastText">Добавлено в корзину</span>
-    </div>
+  <script>
+    // ЕДИНЫЙ ИСТОЧНИК ИМЁН ФАЙЛОВ ИЗ КОРНЯ РЕПОЗИТОРИЯ Jdbdbfn
+    const REPO_PHOTOS = [
+      'IMG_20261230_115012_685.jpg',
+      'IMG_20261230_115012_870.jpg',
+      'IMG_20261230_115012_949.jpg',
+      'IMG_20261230_115012_954.jpg',
+      'IMG_20261230_115013_078.jpg',
+      'IMG_20261230_115013_326.jpg',
+      'IMG_20261230_115348_850.jpg',
+      'IMG_20261230_115348_865.jpg',
+      'IMG_20261230_115349_012.jpg',
+      'IMG_20261230_115349_085.jpg',
+      'IMG_20261231_212313_590.jpg',
+      'IMG_20261231_212313_847.jpg',
+      'IMG_20261231_212314_292.jpg',
+      'IMG_20261231_212315_689.jpg',
+      'IMG_20261231_212315_691.jpg',
+      'IMG_20261231_212315_917.jpg',
+      'IMG_20261231_212315_992.jpg',
+      'IMG_20261231_212318_576.jpg',
+      'IMG_20261231_212318_666.jpg',
+      'IMG_20261231_212319_087.jpg',
+      'IMG_20261231_212322_814.jpg',
+      'IMG_20261231_212322_856.jpg',
+      'IMG_20261231_212322_941.jpg',
+      'IMG_20261231_212323_156.jpg',
+      'IMG_20261231_212330_077.jpg',
+      'IMG_20261231_212330_234.jpg',
+      'IMG_20261231_212330_972.jpg',
+      'IMG_20261231_212332_510.jpg',
+      'IMG_20261231_212332_624.jpg',
+      'IMG_20261231_212333_148.jpg',
+      'IMG_20261231_212334_614.jpg',
+      'IMG_20261231_212335_284.jpg',
+      'IMG_20261231_212335_294.jpg',
+      'IMG_20261231_212335_930.jpg',
+      'IMG_20261231_212336_461.jpg',
+      'IMG_20261231_212336_492.jpg',
+      'IMG_20261231_212338_939.jpg',
+      'IMG_20261231_212339_070.jpg',
+      'IMG_20261231_212339_141.jpg',
+      'IMG_20261231_212341_113.jpg',
+      'IMG_20261231_212341_199.jpg',
+      'IMG_20261231_212341_686.jpg',
+      'IMG_20261231_212343_389.jpg',
+      'IMG_20261231_212343_502.jpg',
+      'IMG_20261231_212343_658.jpg',
+      'IMG_20261231_212346_894.jpg',
+      'IMG_20261231_212347_017.jpg',
+      'IMG_20261231_212347_243.jpg',
+      'IMG_20261231_212637_596.jpg',
+      'IMG_20261231_212637_781.jpg',
+      'IMG_20261231_212640_108.jpg',
+      'IMG_20261231_212640_205.jpg',
+      'IMG_20261231_212643_956.jpg',
+      'IMG_20261231_212644_340.jpg',
+      'IMG_20261231_212815_859.jpg',
+      'IMG_20261231_212821_106.jpg',
+      'IMG_20261231_212826_184.jpg',
+      'IMG_20261231_212830_790.jpg'
+    ];
 
-    <script>
-        /**
-         * КАТАЛОГ ТОВАРОВ AURA (20 позиций)
-         * В поле imgUrl можно вставить прямую ссылку на обрезанное реальное фото товара.
-         * Если imgUrl пустой (''), автоматически отображается чёткое минималистичное SVG-превью
-         * с точным силуэтом (Худи / Зип-худи / Костюм / Оверсайз худи), цветом, брендом и принтом.
-         */
-        const products = [
-            // --- HUGO BOSS HOODIE (1–8) ---
-            {
-                id: 1,
-                title: 'Hugo Boss Hoodie — Тигр (Чёрный)',
-                brand: 'Hugo Boss',
-                type: 'Худи',
-                categoryGroup: 'Худі Hugo Boss',
-                art: 'ART-HHBS11',
-                price: 1330,
-                colorLabel: 'Чёрный',
-                colorDot: '#171717',
-                motif: 'TIGER PRINT',
-                theme: 'dark',
-                accent: 'red',
-                sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
-                fabricOptions: ['Теплий на флісі', 'Легкий тринитка петля'],
-                description: 'Худи с контрастным белым принтом тигра и красным логотипом HUGO. Доступно в двух вариантах ткани: теплий на флісі и легкий із тринитки петлі.',
-                imgUrl: ''
-            },
-            {
-                id: 2,
-                title: 'Hugo Boss Hoodie — Тигр (Белый)',
-                brand: 'Hugo Boss',
-                type: 'Худи',
-                categoryGroup: 'Худі Hugo Boss',
-                art: 'ART-HHBS12',
-                price: 1330,
-                colorLabel: 'Белый',
-                colorDot: '#ffffff',
-                motif: 'TIGER PRINT',
-                theme: 'light',
-                accent: 'red',
-                sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
-                fabricOptions: ['Теплий на флісі', 'Легкий тринитка петля'],
-                description: 'Белое худи с чёрным графическим принтом тигра и красной надписью HUGO. Доступно в двух вариантах ткани: теплий на флісі и легкий із тринитки петлі.',
-                imgUrl: ''
-            },
-            {
-                id: 3,
-                title: 'Hugo Boss Hoodie — Две собаки (Чёрный)',
-                brand: 'Hugo Boss',
-                type: 'Худи',
-                categoryGroup: 'Худі Hugo Boss',
-                art: 'ART-HHBS01-B',
-                price: 1330,
-                colorLabel: 'Чёрный',
-                colorDot: '#171717',
-                motif: 'TWO DOGS',
-                theme: 'dark',
-                accent: 'red',
-                sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
-                fabricOptions: ['Теплий на флісі', 'Легкий тринитка петля'],
-                description: 'Чёрное худи с симметричным принтом двух доберманов и логотипом HUGO. Два варианта ткани на выбор.',
-                imgUrl: ''
-            },
-            {
-                id: 4,
-                title: 'Hugo Boss Hoodie — Две собаки (Белый)',
-                brand: 'Hugo Boss',
-                type: 'Худи',
-                categoryGroup: 'Худі Hugo Boss',
-                art: 'ART-HHBS01',
-                price: 1330,
-                colorLabel: 'Белый',
-                colorDot: '#ffffff',
-                motif: 'TWO DOGS',
-                theme: 'light',
-                accent: 'red',
-                sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
-                fabricOptions: ['Теплий на флісі', 'Легкий тринитка петля'],
-                description: 'Белое худи с контрастным принтом двух доберманов и красной надписью HUGO. Два варианта ткани на выбор.',
-                imgUrl: ''
-            },
-            {
-                id: 5,
-                title: 'Hugo Boss Hoodie — Три головы (Чёрный)',
-                brand: 'Hugo Boss',
-                type: 'Худи',
-                categoryGroup: 'Худі Hugo Boss',
-                art: 'ART-HHBS09',
-                price: 1330,
-                colorLabel: 'Чёрный',
-                colorDot: '#171717',
-                motif: 'THREE HEADS',
-                theme: 'dark',
-                accent: 'white',
-                sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
-                fabricOptions: ['Теплий на флісі', 'Легкий тринитка петля'],
-                description: 'Худи с объёмным монохромным принтом трёх голов зверя и контурной надписью HUGO. Доступно на флисе или из тринитки петли.',
-                imgUrl: ''
-            },
-            {
-                id: 6,
-                title: 'Hugo Boss Hoodie — Три головы (Белый)',
-                brand: 'Hugo Boss',
-                type: 'Худи',
-                categoryGroup: 'Худі Hugo Boss',
-                art: 'ART-HHBS10',
-                price: 1330,
-                colorLabel: 'Белый',
-                colorDot: '#ffffff',
-                motif: 'THREE HEADS',
-                theme: 'light',
-                accent: 'black',
-                sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
-                fabricOptions: ['Теплий на флісі', 'Легкий тринитка петля'],
-                description: 'Белое худи с графическим принтом трёх голов и контурным логотипом HUGO. Доступно на флисе или из тринитки петли.',
-                imgUrl: ''
-            },
-            {
-                id: 7,
-                title: 'Hugo Boss Hoodie — Скорпион (Чёрный)',
-                brand: 'Hugo Boss',
-                type: 'Худи',
-                categoryGroup: 'Худі Hugo Boss',
-                art: 'ART-HHBS07',
-                price: 1330,
-                colorLabel: 'Чёрный',
-                colorDot: '#171717',
-                motif: 'SCORPION',
-                theme: 'dark',
-                accent: 'red',
-                sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
-                fabricOptions: ['Теплий на флісі', 'Легкий тринитка петля'],
-                description: 'Худи с детализированным контурным принтом скорпиона и красным логотипом HUGO. Тёплый флис или лёгкая тринитка петля.',
-                imgUrl: ''
-            },
-            {
-                id: 8,
-                title: 'Hugo Boss Hoodie — Скорпион (Белый)',
-                brand: 'Hugo Boss',
-                type: 'Худи',
-                categoryGroup: 'Худі Hugo Boss',
-                art: 'ART-HHBS08',
-                price: 1330,
-                colorLabel: 'Белый',
-                colorDot: '#ffffff',
-                motif: 'SCORPION',
-                theme: 'light',
-                accent: 'red',
-                sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
-                fabricOptions: ['Теплий на флісі', 'Легкий тринитка петля'],
-                description: 'Белое худи с чёрным контурным скорпионом и красной надписью HUGO. Тёплый флис или лёгкая тринитка петля.',
-                imgUrl: ''
-            },
+    const CATEGORIES = ['Все', 'Худи и свитшоты', 'Футболки', 'Верхняя одежда', 'Штаны и джоггеры'];
+    let activeCategory = 'Все';
+    let photoOffset = 0;
+    let cart = [];
 
-            // --- MANTO HOODIE (9–11) ---
-            {
-                id: 9,
-                title: 'MANTO Hoodie — Классический принт на спине',
-                brand: 'MANTO',
-                type: 'Худи',
-                categoryGroup: 'Худі MANTO',
-                art: 'MAN-CLASSIC',
-                price: 1330,
-                colorLabel: 'Чёрный / Серый',
-                colorDot: '#171717',
-                motif: 'CLASSIC BACK',
-                theme: 'dark',
-                accent: 'white',
-                sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
-                fabricOptions: ['Теплий на флісі', 'Легкий тринитка петля'],
-                description: 'Сочетание спортивного характера и современного стритстайла. Узнаваемые принты, качественный крой и комфортная ткань. Доступно в чёрном и сером цветах.',
-                imgUrl: ''
-            },
-            {
-                id: 10,
-                title: 'MANTO Hoodie — Pink Balaclava',
-                brand: 'MANTO',
-                type: 'Худи',
-                categoryGroup: 'Худі MANTO',
-                art: 'MAN-PINKB',
-                price: 1330,
-                colorLabel: 'Белый / Чёрный',
-                colorDot: '#ffffff',
-                motif: 'PINK BALACLAVA',
-                theme: 'light',
-                accent: 'pink',
-                sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
-                fabricOptions: ['Теплий на флісі', 'Легкий тринитка петля'],
-                description: 'Фирменный принт на спине с розовой балаклавой. Удобный крой для повседневной носки и тренировок. Доступно в чёрном и белом цветах.',
-                imgUrl: ''
-            },
-            {
-                id: 11,
-                title: 'MANTO Hoodie — Endurance Circle',
-                brand: 'MANTO',
-                type: 'Худи',
-                categoryGroup: 'Худі MANTO',
-                art: 'MAN-ENDUR',
-                price: 1330,
-                colorLabel: 'Серый / Чёрный',
-                colorDot: '#d4d4d8',
-                motif: 'ENDURANCE CIRCLE',
-                theme: 'grey',
-                accent: 'black',
-                sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
-                fabricOptions: ['Теплий на флісі', 'Легкий тринитка петля'],
-                description: 'Принт на спине "DEFEND YOURSELF • ENDURANCE OF HARDSHIPS". Сочетание спортивного характера и стритстайла. Расцветки: чёрный и серый.',
-                imgUrl: ''
-            },
+    const PRODUCTS = REPO_PHOTOS.map((file, idx) => {
+      const category = CATEGORIES[1 + (idx % (CATEGORIES.length - 1))];
+      const titles = {
+        'Худи и свитшоты': 'AURA Hoodie Drop',
+        'Футболки': 'AURA Oversize Tee',
+        'Верхняя одежда': 'AURA Outer Shell',
+        'Штаны и джоггеры': 'AURA Cargo Pant'
+      };
+      return {
+        id: idx + 1,
+        sku: `AURA-${String(idx + 1).padStart(2, '0')}`,
+        title: `${titles[category]} #${idx + 1}`,
+        category,
+        price: 1290 + (idx % 6) * 250,
+        photoIndex: idx,
+        file
+      };
+    });
 
-            // --- ЗИП-ХУДИ MANTO (12–14) ---
-            {
-                id: 12,
-                title: 'Зип-худи MANTO Jiu-Jitsu',
-                brand: 'MANTO',
-                type: 'Зип-худи',
-                categoryGroup: 'Зіп-худі',
-                art: 'ART-ZPMAN15',
-                price: 1450,
-                colorLabel: 'Чёрный',
-                colorDot: '#171717',
-                motif: 'JIU-JITSU ZIP',
-                theme: 'dark',
-                accent: 'pink',
-                isZip: true,
-                sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
-                fabricOptions: ['Теплий на флісі', 'Легкий тринитка петля'],
-                description: 'Зип-худи на молнии с принтом Jiu-Jitsu на спине и груди. Доступны два варианта ткани: теплий на флісі и легкий із тринитки петлі.',
-                imgUrl: ''
-            },
-            {
-                id: 13,
-                title: 'Зип-худи MANTO Urban Graffiti',
-                brand: 'MANTO',
-                type: 'Зип-худи',
-                categoryGroup: 'Зіп-худі',
-                art: 'ART-ZPMAN02',
-                price: 1450,
-                colorLabel: 'Чёрный',
-                colorDot: '#171717',
-                motif: 'URBAN GRAFFITI',
-                theme: 'dark',
-                accent: 'amber',
-                isZip: true,
-                sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
-                fabricOptions: ['Теплий на флісі', 'Легкий тринитка петля'],
-                description: 'Чёрное зип-худи с ярким уличным граффити-принтом на спине. Доступны два варианта: теплий на флісі и легкий із тринитки петлі.',
-                imgUrl: ''
-            },
-            {
-                id: 14,
-                title: 'Зип-худи MANTO Fight Co. Pink Balaclava',
-                brand: 'MANTO',
-                type: 'Зип-худи',
-                categoryGroup: 'Зіп-худі',
-                art: 'ART-ZPMAN17',
-                price: 1450,
-                colorLabel: 'Чёрный',
-                colorDot: '#171717',
-                motif: 'PINK BALACLAVA ZIP',
-                theme: 'dark',
-                accent: 'pink',
-                isZip: true,
-                sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
-                fabricOptions: ['Теплий на флісі', 'Легкий тринитка петля'],
-                description: 'Стильное зип-худи с принтом Pink Balaclava и надписью MANTO FIGHT CO. Доступно в двух вариантах: флис / тринитка петля.',
-                imgUrl: ''
-            },
+    function getPhotoSrc(photoIndex) {
+      const total = REPO_PHOTOS.length;
+      const safeIndex = ((photoIndex + photoOffset) % total + total) % total;
+      return `./${REPO_PHOTOS[safeIndex]}`;
+    }
 
-            // --- КОСТЮМ C.P. COMPANY (15) ---
-            {
-                id: 15,
-                title: 'Костюм C.P. Company (Худи + карго-штаны)',
-                brand: 'C.P. Company',
-                type: 'Костюм',
-                categoryGroup: 'Костюм C.P. Company',
-                art: 'CP-SET-01',
-                price: 2480,
-                colorLabel: 'Чёрный / Белый верх',
-                colorDot: '#171717',
-                motif: 'FULL SET + CARGO',
-                theme: 'dark',
-                accent: 'sky',
-                isSet: true,
-                sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
-                fabricOptions: ['Худи тёплое + тёплые карго', 'Худи лёгкое + тёплые карго'],
-                description: 'Полный комплект: худи + карго-штаны. Худи есть тёплые и лёгкие, карго-штаны только тёплые. Несколько расцветок (чёрный и белый верх).',
-                imgUrl: ''
-            },
+    function handleImgError(imgEl, photoIndex, attempt = 1) {
+      const total = REPO_PHOTOS.length;
+      if (attempt <= total) {
+        const nextIdx = (photoIndex + attempt) % total;
+        imgEl.dataset.attempt = String(attempt + 1);
+        imgEl.src = `./${REPO_PHOTOS[nextIdx]}`;
+        return;
+      }
+      imgEl.onerror = null;
+      imgEl.parentElement.innerHTML =
+        '<div class="w-full h-full flex items-center justify-center bg-neutral-100 text-neutral-400 text-xs p-3 text-center">Фото недоступно</div>';
+    }
 
-            // --- NEW BALANCE OVERSIZE (16–20) ---
-            {
-                id: 16,
-                title: 'Оверсайз тёплое худи New Balance «Retro Runner»',
-                brand: 'New Balance',
-                type: 'Оверсайз худи',
-                categoryGroup: 'New Balance Oversize',
-                art: 'NB-RETRO',
-                price: 1370,
-                colorLabel: 'Чёрный',
-                colorDot: '#171717',
-                motif: 'RETRO RUNNER',
-                theme: 'dark',
-                accent: 'amber',
-                isOversize: true,
-                sizes: ['S', 'M', 'L', 'XL'],
-                fabricOptions: ['Плотная тринитка на флисе'],
-                description: 'Оверсайз крой, плотная тринитка на флисе, высококачественный DTF-принт «Retro Runner — Built to Run».',
-                imgUrl: ''
-            },
-            {
-                id: 17,
-                title: 'Оверсайз тёплое худи New Balance «Racing Division»',
-                brand: 'New Balance',
-                type: 'Оверсайз худи',
-                categoryGroup: 'New Balance Oversize',
-                art: 'NB-RACDIV',
-                price: 1370,
-                colorLabel: 'Чёрный',
-                colorDot: '#171717',
-                motif: 'RACING DIVISION 1906',
-                theme: 'dark',
-                accent: 'red',
-                isOversize: true,
-                sizes: ['S', 'M', 'L', 'XL'],
-                fabricOptions: ['Плотная тринитка на флисе'],
-                description: 'Оверсайз тёплое худи из плотной тринитки на флисе с DTF-принтом «Performance Division 1906».',
-                imgUrl: ''
-            },
-            {
-                id: 18,
-                title: 'Оверсайз тёплое худи New Balance «Racing Heritage»',
-                brand: 'New Balance',
-                type: 'Оверсайз худи',
-                categoryGroup: 'New Balance Oversize',
-                art: 'NB-HERITAGE',
-                price: 1370,
-                colorLabel: 'Чёрный',
-                colorDot: '#171717',
-                motif: 'RUNNING HERITAGE',
-                theme: 'dark',
-                accent: 'red',
-                isOversize: true,
-                sizes: ['S', 'M', 'L', 'XL'],
-                fabricOptions: ['Плотная тринитка на флисе'],
-                description: 'Оверсайз худи из плотной тринитки на флисе с детализированным DTF-принтом кроссовка и чертежа подошвы.',
-                imgUrl: ''
-            },
-            {
-                id: 19,
-                title: 'Оверсайз тёплое худи New Balance «Sneaker Anatomy»',
-                brand: 'New Balance',
-                type: 'Оверсайз худи',
-                categoryGroup: 'New Balance Oversize',
-                art: 'NB-ANATOMY',
-                price: 1370,
-                colorLabel: 'Чёрный',
-                colorDot: '#171717',
-                motif: 'SNEAKER ANATOMY',
-                theme: 'dark',
-                accent: 'white',
-                isOversize: true,
-                sizes: ['S', 'M', 'L', 'XL'],
-                fabricOptions: ['Плотная тринитка на флисе'],
-                description: 'Оверсайз тёплое худи с белым техническим принтом-схемой кроссовка в разборе. Плотная тринитка на флисе, DTF-печать.',
-                imgUrl: ''
-            },
-            {
-                id: 20,
-                title: 'Оверсайз тёплое худи New Balance «Racing Blueprint»',
-                brand: 'New Balance',
-                type: 'Оверсайз худи',
-                categoryGroup: 'New Balance Oversize',
-                art: 'NB-BLUEPRINT',
-                price: 1370,
-                colorLabel: 'Чёрный',
-                colorDot: '#171717',
-                motif: 'RACING BLUEPRINT',
-                theme: 'dark',
-                accent: 'white',
-                isOversize: true,
-                sizes: ['S', 'M', 'L', 'XL'],
-                fabricOptions: ['Плотная тринитка на флисе'],
-                description: 'Оверсайз худи из плотной тринитки на флисе с вертикальным DTF-принтом чертежа болида и логотипа New Balance.',
-                imgUrl: ''
-            }
-        ];
+    function renderCategories() {
+      const bar = document.getElementById('categoryBar');
+      bar.innerHTML = CATEGORIES.map((cat) => {
+        const active = cat === activeCategory;
+        return `
+          <button
+            type="button"
+            onclick="selectCategory('${cat}')"
+            class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition ${
+              active ? 'bg-neutral-950 text-white' : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
+            }"
+          >${cat}</button>
+        `;
+      }).join('');
+    }
 
-        const categories = [
-            'Усі',
-            'Худі Hugo Boss',
-            'Худі MANTO',
-            'Зіп-худі',
-            'Костюм C.P. Company',
-            'New Balance Oversize'
-        ];
+    function selectCategory(cat) {
+      activeCategory = cat;
+      renderCategories();
+      renderCatalog();
+    }
 
-        let currentCategory = 'Усі';
-        let searchQuery = '';
-        let cart = [];
-        let qvSize = '';
-        let qvFabric = '';
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      renderCatalog();
+    }
 
-        function formatPrice(val) {
-            return val.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₴';
-        }
+    function resetFilters() {
+      activeCategory = 'Все';
+      document.getElementById('searchInput').value = '';
+      renderCategories();
+      renderCatalog();
+    }
 
-        // Генерация чёткого плоского SVG-превью товара (чтобы было сразу понятно: тип, цвет, бренд и принт)
-        function getProductVisual(p, large = false) {
-            if (p.imgUrl && p.imgUrl.trim() !== '') {
-                return `<img src="${p.imgUrl}" alt="${p.title}" class="w-full h-full object-cover object-center">`;
-            }
+    function shufflePhotos() {
+      photoOffset = (photoOffset + 3) % REPO_PHOTOS.length;
+      renderCatalog();
+    }
 
-            const bgClass = p.theme === 'light'
-                ? 'bg-neutral-100 text-neutral-900 border-b border-neutral-200'
-                : p.theme === 'grey'
-                    ? 'bg-neutral-200 text-neutral-900 border-b border-neutral-300'
-                    : 'bg-neutral-950 text-white';
+    function renderCatalog() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !q);
 
-            const strokeColor = p.theme === 'dark' ? '#e5e5e5' : '#171717';
-            const fillGarment = p.theme === 'dark' ? '#262626' : (p.theme === 'grey' ? '#d4d4d8' : '#ffffff');
+      const list = PRODUCTS.filter((item) => {
+        const matchCat = activeCategory === 'Все' || item.category === activeCategory;
+        const matchQ = !q ||
+          item.title.toLowerCase().includes(q) ||
+          item.sku.toLowerCase().includes(q) ||
+          item.file.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
 
-            const accentMap = {
-                red: '#ef4444',
-                pink: '#ec4899',
-                amber: '#f59e0b',
-                sky: '#38bdf8',
-                white: '#fafafa',
-                black: '#171717'
-            };
-            const accentHex = accentMap[p.accent] || '#ef4444';
+      document.getElementById('catalogMeta').textContent =
+        `Показано ${list.length} позиций · Источник фото: корень репозитория (${REPO_PHOTOS.length} файлов)`;
 
-            const svgSize = large ? 'w-44 h-44' : 'w-32 h-32';
+      const grid = document.getElementById('catalogGrid');
+      if (!list.length) {
+        grid.innerHTML = '<div class="col-span-full py-16 text-center text-neutral-500">Ничего не найдено</div>';
+        return;
+      }
 
-            let garmentSvg = '';
-            if (p.isSet) {
-                // Комплект: худи + карго-штаны
-                garmentSvg = `
-                    <svg class="${svgSize} drop-shadow-md" viewBox="0 0 130 120" fill="none">
-                        <!-- Худи -->
-                        <path d="M32 22 C32 10, 56 10, 56 22" stroke="${strokeColor}" stroke-width="2" fill="${fillGarment}"/>
-                        <path d="M32 22 L12 36 L19 60 L29 55 L29 88 L59 88 L59 55 L69 60 L76 36 L56 22 Z" fill="${fillGarment}" stroke="${strokeColor}" stroke-width="2" stroke-linejoin="round"/>
-                        <rect x="36" y="42" width="16" height="10" rx="2" fill="${accentHex}" opacity="0.9"/>
-                        <!-- Карго-штаны -->
-                        <path d="M84 22 L114 22 L118 106 L102 106 L99 56 L96 106 L80 106 Z" fill="#18181b" stroke="${strokeColor}" stroke-width="2" stroke-linejoin="round"/>
-                        <rect x="81" y="54" width="7" height="15" rx="1.5" stroke="${accentHex}" stroke-width="1.4" fill="#27272a"/>
-                        <rect x="110" y="54" width="7" height="15" rx="1.5" stroke="${accentHex}" stroke-width="1.4" fill="#27272a"/>
-                    </svg>
-                `;
-            } else if (p.isZip) {
-                // Зип-худи на молнии
-                garmentSvg = `
-                    <svg class="${svgSize} drop-shadow-md" viewBox="0 0 120 120" fill="none">
-                        <path d="M44 26 C44 10, 76 10, 76 26" stroke="${strokeColor}" stroke-width="2.2" fill="${fillGarment}"/>
-                        <path d="M44 26 L18 42 L26 68 L38 62 L38 104 L82 104 L82 62 L94 68 L102 42 L76 26 Z" fill="${fillGarment}" stroke="${strokeColor}" stroke-width="2.2" stroke-linejoin="round"/>
-                        <!-- Центральная молния -->
-                        <line x1="60" y1="26" x2="60" y2="104" stroke="${strokeColor}" stroke-width="2.2"/>
-                        <rect x="57.5" y="34" width="5" height="7" rx="1" fill="${accentHex}"/>
-                        <!-- Принт справа/слева -->
-                        <rect x="44" y="44" width="12" height="10" rx="2" fill="${accentHex}" opacity="0.3" stroke="${accentHex}" stroke-width="1.2"/>
-                        <rect x="64" y="44" width="12" height="10" rx="2" fill="${accentHex}" opacity="0.3" stroke="${accentHex}" stroke-width="1.2"/>
-                    </svg>
-                `;
-            } else if (p.isOversize) {
-                // Оверсайз худи (более широкий силуэт)
-                garmentSvg = `
-                    <svg class="${svgSize} drop-shadow-md" viewBox="0 0 130 120" fill="none">
-                        <path d="M47 24 C47 8, 83 8, 83 24" stroke="${strokeColor}" stroke-width="2.2" fill="${fillGarment}"/>
-                        <path d="M47 24 L14 40 L22 72 L38 66 L38 106 L92 106 L92 66 L108 72 L116 40 L83 24 Z" fill="${fillGarment}" stroke="${strokeColor}" stroke-width="2.2" stroke-linejoin="round"/>
-                        <path d="M48 80 H82 L85 96 H45 Z" stroke="${strokeColor}" stroke-width="1.4" opacity="0.5"/>
-                        <rect x="46" y="40" width="38" height="28" rx="4" fill="${accentHex}" opacity="0.2" stroke="${accentHex}" stroke-width="1.5"/>
-                        <line x1="54" y1="50" x2="76" y2="50" stroke="${accentHex}" stroke-width="2" stroke-linecap="round"/>
-                        <line x1="58" y1="58" x2="72" y2="58" stroke="${strokeColor}" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
-                    </svg>
-                `;
-            } else {
-                // Классическое худи
-                garmentSvg = `
-                    <svg class="${svgSize} drop-shadow-md" viewBox="0 0 120 120" fill="none">
-                        <path d="M44 26 C44 10, 76 10, 76 26" stroke="${strokeColor}" stroke-width="2.2" fill="${fillGarment}"/>
-                        <path d="M44 26 L20 42 L28 66 L39 60 L39 104 L81 104 L81 60 L92 66 L100 42 L76 26 Z" fill="${fillGarment}" stroke="${strokeColor}" stroke-width="2.2" stroke-linejoin="round"/>
-                        <path d="M47 78 H73 L75 94 H45 Z" stroke="${strokeColor}" stroke-width="1.4" opacity="0.5"/>
-                        <rect x="46" y="42" width="28" height="24" rx="4" fill="${accentHex}" opacity="0.22" stroke="${accentHex}" stroke-width="1.4"/>
-                        <circle cx="60" cy="54" r="5" fill="${accentHex}"/>
-                    </svg>
-                `;
-            }
-
-            const dotBorder = p.colorDot === '#ffffff' ? 'border-neutral-400' : 'border-white/30';
-
-            return `
-                <div class="w-full h-full ${bgClass} flex flex-col items-center justify-between p-4 relative select-none">
-                    <!-- Верхняя строка: бренд и артикул -->
-                    <div class="w-full flex items-center justify-between text-[10px] font-extrabold tracking-widest uppercase opacity-80">
-                        <span>${p.brand}</span>
-                        <span>${p.art}</span>
-                    </div>
-
-                    <!-- Центр: плоский силуэт + название принта -->
-                    <div class="my-auto flex flex-col items-center gap-2.5">
-                        <div class="transform group-hover:scale-105 transition-transform duration-500">
-                            ${garmentSvg}
-                        </div>
-                        <span class="px-3 py-1 rounded-full text-[9px] font-black tracking-[0.18em] uppercase border ${p.theme === 'dark' ? 'border-white/25 bg-white/10 text-white' : 'border-neutral-900/20 bg-black/5 text-neutral-950'}">
-                            ${p.motif}
-                        </span>
-                    </div>
-
-                    <!-- Нижняя строка: тип вещи и бейдж цвета -->
-                    <div class="w-full flex items-center justify-between text-[10px] font-bold uppercase tracking-wider opacity-85">
-                        <span>${p.type}</span>
-                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full ${p.theme === 'dark' ? 'bg-white/10 text-white' : 'bg-black/5 text-neutral-900'}">
-                            <span class="w-2.5 h-2.5 rounded-full border ${dotBorder}" style="background:${p.colorDot}"></span>
-                            ${p.colorLabel}
-                        </span>
-                    </div>
-                </div>
-            `;
-        }
-
-        // Инициализация
-        document.addEventListener('DOMContentLoaded', () => {
-            renderCategoryTabs();
-            renderProducts();
-            updateCartUI();
-
-            const searchInput = document.getElementById('searchInput');
-            const clearBtn = document.getElementById('clearSearchBtn');
-            searchInput.addEventListener('input', (e) => {
-                searchQuery = e.target.value.trim().toLowerCase();
-                clearBtn.classList.toggle('hidden', searchQuery.length === 0);
-                renderProducts();
-            });
-        });
-
-        function renderCategoryTabs() {
-            const container = document.getElementById('categoryTabs');
-            container.innerHTML = categories.map(cat => {
-                const active = cat === currentCategory;
-                return `
-                    <button
-                        onclick="setCategory('${cat}')"
-                        class="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all ${active
-                            ? 'bg-neutral-950 text-white shadow-sm'
-                            : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'}"
-                    >${cat}</button>
-                `;
-            }).join('');
-        }
-
-        function setCategory(cat) {
-            currentCategory = cat;
-            renderCategoryTabs();
-            renderProducts();
-        }
-
-        function clearSearch() {
-            searchQuery = '';
-            document.getElementById('searchInput').value = '';
-            document.getElementById('clearSearchBtn').classList.add('hidden');
-            renderProducts();
-        }
-
-        function resetAllFilters() {
-            clearSearch();
-            document.getElementById('sortSelect').value = 'default';
-            setCategory('Усі');
-        }
-
-        function getWordForm(n, forms) {
-            n = Math.abs(n) % 100;
-            const n1 = n % 10;
-            if (n > 10 && n < 20) return forms[2];
-            if (n1 > 1 && n1 < 5) return forms[1];
-            if (n1 === 1) return forms[0];
-            return forms[2];
-        }
-
-        function renderProducts() {
-            const grid = document.getElementById('productGrid');
-            const emptyState = document.getElementById('emptyState');
-            const countLabel = document.getElementById('resultsCount');
-            const sortType = document.getElementById('sortSelect').value;
-
-            let filtered = products.filter(p => {
-                const matchCat = currentCategory === 'Усі' || p.categoryGroup === currentCategory;
-                const matchSearch = !searchQuery ||
-                    p.title.toLowerCase().includes(searchQuery) ||
-                    p.art.toLowerCase().includes(searchQuery) ||
-                    p.brand.toLowerCase().includes(searchQuery) ||
-                    p.colorLabel.toLowerCase().includes(searchQuery) ||
-                    p.description.toLowerCase().includes(searchQuery);
-                return matchCat && matchSearch;
-            });
-
-            if (sortType === 'price-asc') {
-                filtered.sort((a, b) => a.price - b.price);
-            } else if (sortType === 'price-desc') {
-                filtered.sort((a, b) => b.price - a.price);
-            }
-
-            countLabel.textContent = `${filtered.length} ${getWordForm(filtered.length, ['товар', 'товара', 'товаров'])}`;
-
-            if (filtered.length === 0) {
-                grid.innerHTML = '';
-                emptyState.classList.remove('hidden');
-                return;
-            }
-
-            emptyState.classList.add('hidden');
-            grid.innerHTML = filtered.map(p => `
-                <article class="group bg-white rounded-2xl border border-neutral-200 overflow-hidden hover:shadow-xl hover:shadow-neutral-200/60 hover:-translate-y-0.5 transition-all duration-300 flex flex-col">
-                    <!-- Превью карточки -->
-                    <div onclick="openQuickView(${p.id})" class="relative aspect-[4/5] cursor-pointer overflow-hidden">
-                        ${getProductVisual(p, false)}
-                        <div class="absolute inset-x-3 bottom-12 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300 pointer-events-none">
-                            <span class="block text-center py-2 rounded-full bg-white/95 backdrop-blur-sm text-neutral-950 text-[10px] font-black uppercase tracking-widest shadow-md">
-                                Выбрать размер и ткань
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- Описание -->
-                    <div class="p-4 flex-1 flex flex-col">
-                        <div class="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider text-neutral-400 mb-1">
-                            <span>${p.brand} • ${p.type}</span>
-                            <span>${p.sizes[0]}–${p.sizes[p.sizes.length - 1]}</span>
-                        </div>
-                        <h3 onclick="openQuickView(${p.id})" class="text-sm font-bold text-neutral-950 leading-snug mb-2 cursor-pointer hover:underline line-clamp-2">
-                            ${p.title}
-                        </h3>
-                        <p class="text-[11px] text-neutral-500 mb-4 line-clamp-2">${p.fabricOptions.join(' / ')}</p>
-
-                        <div class="mt-auto pt-3 border-t border-neutral-100 flex items-center justify-between gap-2">
-                            <span class="text-lg font-black text-neutral-950">${formatPrice(p.price)}</span>
-                            <button
-                                onclick="openQuickView(${p.id})"
-                                class="px-4 py-2 rounded-full bg-neutral-950 hover:bg-neutral-800 text-white text-[11px] font-bold uppercase tracking-wider transition-all active:scale-95"
-                            >
-                                В корзину
-                            </button>
-                        </div>
-                    </div>
-                </article>
-            `).join('');
-        }
-
-        // Быстрый просмотр (с выбором размера и варианта ткани)
-        function openQuickView(id) {
-            const p = products.find(item => item.id === id);
-            if (!p) return;
-
-            qvSize = p.sizes.includes('M') ? 'M' : p.sizes[0];
-            qvFabric = p.fabricOptions[0];
-
-            const sizesHtml = p.sizes.map(size => `
+      grid.innerHTML = list.map((item) => {
+        const currentFile = REPO_PHOTOS[(item.photoIndex + photoOffset) % REPO_PHOTOS.length];
+        return `
+          <article class="group border border-neutral-200 rounded-2xl overflow-hidden bg-white flex flex-col">
+            <div class="aspect-[3/4] bg-neutral-100 overflow-hidden relative">
+              <img
+                src="${getPhotoSrc(item.photoIndex)}"
+                alt="${item.title}"
+                loading="lazy"
+                data-attempt="1"
+                onerror="handleImgError(this, ${item.photoIndex}, Number(this.dataset.attempt || 1))"
+                class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+              />
+            </div>
+            <div class="p-3.5 flex-1 flex flex-col justify-between gap-3">
+              <div>
+                <div class="text-[11px] text-neutral-400 font-medium">${item.sku} · ${item.category}</div>
+                <h2 class="text-sm font-semibold text-neutral-950 mt-0.5">${item.title}</h2>
+                <div class="text-[10px] text-neutral-400 truncate mt-0.5">${currentFile}</div>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-bold">${item.price} грн</span>
                 <button
-                    data-qv-size="${size}"
-                    onclick="selectQvSize('${size}')"
-                    class="px-3.5 py-2 rounded-xl text-xs font-bold border transition-all ${size === qvSize
-                        ? 'bg-neutral-950 text-white border-neutral-950'
-                        : 'bg-white text-neutral-800 border-neutral-300 hover:border-neutral-950'}"
-                >${size}</button>
-            `).join('');
+                  type="button"
+                  onclick="addToCart(${item.id})"
+                  class="px-3 py-1.5 rounded-full bg-neutral-950 text-white text-xs font-medium hover:bg-neutral-800 transition"
+                >
+                  В корзину
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
 
-            const fabricsHtml = p.fabricOptions.map(fab => `
-                <button
-                    data-qv-fab="${fab}"
-                    onclick="selectQvFabric('${fab}')"
-                    class="px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all ${fab === qvFabric
-                        ? 'bg-neutral-950 text-white border-neutral-950'
-                        : 'bg-neutral-50 text-neutral-800 border-neutral-300 hover:border-neutral-950'}"
-                >${fab}</button>
-            `).join('');
+    function addToCart(id) {
+      const product = PRODUCTS.find((p) => p.id === id);
+      if (!product) return;
+      const existing = cart.find((c) => c.id === id);
+      if (existing) existing.qty += 1;
+      else cart.push({ ...product, qty: 1 });
+      updateCartUI();
+      toggleCart(true);
+    }
 
-            document.getElementById('quickViewContent').innerHTML = `
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 items-start">
-                    <div class="aspect-[4/5] rounded-2xl overflow-hidden border border-neutral-200">
-                        ${getProductVisual(p, true)}
-                    </div>
-                    <div class="flex flex-col pt-1">
-                        <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-neutral-500 mb-2">
-                            <span>${p.brand}</span>
-                            <span>•</span>
-                            <span>${p.art}</span>
-                        </div>
-                        <h3 class="text-xl sm:text-2xl font-black text-neutral-950 leading-tight mb-2">${p.title}</h3>
-                        <div class="text-2xl font-black text-neutral-950 mb-4">${formatPrice(p.price)}</div>
+    function updateCartUI() {
+      const count = cart.reduce((sum, item) => sum + item.qty, 0);
+      const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      document.getElementById('cartCount').textContent = String(count);
+      document.getElementById('cartTotal').textContent = `${total} грн`;
 
-                        <p class="text-sm text-neutral-600 leading-relaxed mb-5">${p.description}</p>
+      const container = document.getElementById('cartItems');
+      if (!cart.length) {
+        container.innerHTML = '<p class="text-sm text-neutral-500 text-center py-10">Корзина пуста</p>';
+        return;
+      }
 
-                        <!-- Вариант ткани -->
-                        <div class="mb-5">
-                            <div class="text-[11px] font-bold uppercase tracking-widest text-neutral-950 mb-2">Вариант ткани</div>
-                            <div id="qvFabrics" class="flex flex-wrap gap-2">${fabricsHtml}</div>
-                        </div>
+      container.innerHTML = cart.map((item) => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-neutral-200">
+          <div class="min-w-0">
+            <div class="text-sm font-semibold truncate">${item.title}</div>
+            <div class="text-xs text-neutral-500">${item.price} грн × ${item.qty}</div>
+          </div>
+          <button
+            type="button"
+            onclick="removeFromCart(${item.id})"
+            class="text-xs text-red-600 hover:underline shrink-0"
+          >
+            Удалить
+          </button>
+        </div>
+      `).join('');
+    }
 
-                        <!-- Размер -->
-                        <div class="mb-6">
-                            <div class="text-[11px] font-bold uppercase tracking-widest text-neutral-950 mb-2">Выберите размер</div>
-                            <div id="qvSizes" class="flex flex-wrap gap-2">${sizesHtml}</div>
-                        </div>
+    function removeFromCart(id) {
+      cart = cart.filter((item) => item.id !== id);
+      updateCartUI();
+    }
 
-                        <button
-                            onclick="addToCart(${p.id}, qvSize, qvFabric); closeQuickView();"
-                            class="w-full py-3.5 rounded-full bg-neutral-950 hover:bg-neutral-800 text-white text-xs font-bold uppercase tracking-widest transition-all active:scale-[0.98]"
-                        >
-                            Добавить в корзину — ${formatPrice(p.price)}
-                        </button>
-                    </div>
-                </div>
-            `;
+    function toggleCart(open) {
+      document.getElementById('cartDrawer').classList.toggle('hidden', !open);
+    }
 
-            const modal = document.getElementById('quickViewModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            document.body.style.overflow = 'hidden';
-        }
+    function checkoutDemo() {
+      if (!cart.length) return;
+      alert('Заказ сформирован. Свяжитесь с менеджером AURA для подтверждения отправки.');
+      cart = [];
+      updateCartUI();
+      toggleCart(false);
+    }
 
-        function selectQvSize(size) {
-            qvSize = size;
-            document.querySelectorAll('#qvSizes button').forEach(btn => {
-                const active = btn.dataset.qvSize === size;
-                btn.className = active
-                    ? 'px-3.5 py-2 rounded-xl text-xs font-bold border transition-all bg-neutral-950 text-white border-neutral-950'
-                    : 'px-3.5 py-2 rounded-xl text-xs font-bold border transition-all bg-white text-neutral-800 border-neutral-300 hover:border-neutral-950';
-            });
-        }
-
-        function selectQvFabric(fab) {
-            qvFabric = fab;
-            document.querySelectorAll('#qvFabrics button').forEach(btn => {
-                const active = btn.dataset.qvFab === fab;
-                btn.className = active
-                    ? 'px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all bg-neutral-950 text-white border-neutral-950'
-                    : 'px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all bg-neutral-50 text-neutral-800 border-neutral-300 hover:border-neutral-950';
-            });
-        }
-
-        function closeQuickView() {
-            const modal = document.getElementById('quickViewModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            document.body.style.overflow = '';
-        }
-
-        document.getElementById('quickViewModal').addEventListener('click', (e) => {
-            if (e.target.id === 'quickViewModal') closeQuickView();
-        });
-
-        // --- КОРЗИНА ---
-        function addToCart(id, size, fabric) {
-            const product = products.find(p => p.id === id);
-            if (!product) return;
-
-            const key = `${id}-${size}-${fabric}`;
-            const existing = cart.find(item => item.key === key);
-            if (existing) {
-                existing.qty += 1;
-            } else {
-                cart.push({ key, id, size, fabric, qty: 1 });
-            }
-
-            updateCartUI();
-            showToast(`${product.brand} (${size}) добавлен в корзину`);
-        }
-
-        function changeQty(key, delta) {
-            const item = cart.find(i => i.key === key);
-            if (!item) return;
-            item.qty += delta;
-            if (item.qty <= 0) {
-                cart = cart.filter(i => i.key !== key);
-            }
-            updateCartUI();
-        }
-
-        function removeFromCart(key) {
-            cart = cart.filter(i => i.key !== key);
-            updateCartUI();
-        }
-
-        function updateCartUI() {
-            const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
-            const subtotal = cart.reduce((sum, i) => {
-                const p = products.find(prod => prod.id === i.id);
-                return sum + (p ? p.price * i.qty : 0);
-            }, 0);
-
-            document.getElementById('cartBadge').textContent = totalQty;
-            document.getElementById('cartDrawerCount').textContent = totalQty;
-            document.getElementById('cartTotal').textContent = formatPrice(subtotal);
-
-            const emptyEl = document.getElementById('cartEmpty');
-            const listEl = document.getElementById('cartItemsList');
-            const formEl = document.getElementById('checkoutForm');
-            const footerEl = document.getElementById('cartFooter');
-            const successEl = document.getElementById('orderSuccess');
-
-            if (!successEl.classList.contains('hidden')) return;
-
-            if (cart.length === 0) {
-                emptyEl.classList.remove('hidden');
-                listEl.innerHTML = '';
-                formEl.classList.add('hidden');
-                footerEl.classList.add('hidden');
-                return;
-            }
-
-            emptyEl.classList.add('hidden');
-            formEl.classList.remove('hidden');
-            footerEl.classList.remove('hidden');
-
-            listEl.innerHTML = cart.map(item => {
-                const p = products.find(prod => prod.id === item.id);
-                return `
-                    <div class="flex gap-3.5 pb-4 border-b border-neutral-100">
-                        <div class="w-16 h-20 rounded-xl overflow-hidden border border-neutral-200 flex-shrink-0">
-                            <div class="w-full h-full ${p.theme === 'dark' ? 'bg-neutral-950 text-white' : 'bg-neutral-100 text-neutral-900'} flex flex-col items-center justify-center p-1 text-center">
-                                <span class="text-[8px] font-black uppercase">${p.brand}</span>
-                                <span class="text-[7px] opacity-60 mt-1">${item.size}</span>
-                            </div>
-                        </div>
-                        <div class="flex-1 min-w-0 flex flex-col justify-between">
-                            <div class="flex items-start justify-between gap-2">
-                                <div>
-                                    <h4 class="text-xs font-bold text-neutral-950 leading-snug">${p.title}</h4>
-                                    <div class="flex flex-wrap gap-1 mt-1">
-                                        <span class="px-1.5 py-0.5 rounded bg-neutral-100 text-[10px] font-bold text-neutral-700">${item.size}</span>
-                                        <span class="px-1.5 py-0.5 rounded bg-neutral-100 text-[10px] font-medium text-neutral-600">${item.fabric}</span>
-                                    </div>
-                                </div>
-                                <button onclick="removeFromCart('${item.key}')" class="text-neutral-400 hover:text-neutral-950 p-0.5" title="Удалить">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                                    </svg>
-                                </button>
-                            </div>
-                            <div class="flex items-center justify-between mt-2">
-                                <div class="flex items-center border border-neutral-300 rounded-full overflow-hidden">
-                                    <button onclick="changeQty('${item.key}', -1)" class="w-7 h-6 flex items-center justify-center hover:bg-neutral-100 text-xs font-bold">−</button>
-                                    <span class="w-7 text-center text-xs font-bold">${item.qty}</span>
-                                    <button onclick="changeQty('${item.key}', 1)" class="w-7 h-6 flex items-center justify-center hover:bg-neutral-100 text-xs font-bold">+</button>
-                                </div>
-                                <span class="text-xs font-black text-neutral-950">${formatPrice(p.price * item.qty)}</span>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function openCart() {
-            document.getElementById('cartOverlay').classList.remove('hidden');
-            document.getElementById('cartDrawer').classList.remove('translate-x-full');
-            document.body.style.overflow = 'hidden';
-        }
-
-        function closeCart() {
-            document.getElementById('cartOverlay').classList.add('hidden');
-            document.getElementById('cartDrawer').classList.add('translate-x-full');
-            document.body.style.overflow = '';
-        }
-
-        function submitOrder(e) {
-            e.preventDefault();
-            const name = document.getElementById('custName').value.trim();
-            const phone = document.getElementById('custPhone').value.trim();
-            const address = document.getElementById('custAddress').value.trim();
-            const errorBox = document.getElementById('formError');
-
-            if (name.length < 2 || phone.length < 9 || address.length < 4) {
-                errorBox.textContent = 'Пожалуйста, заполните обязательные поля: имя, телефон и город / отделение Новой Почты.';
-                errorBox.classList.remove('hidden');
-                return;
-            }
-
-            errorBox.classList.add('hidden');
-            document.getElementById('orderNumberDisplay').textContent = '#AURA-' + Math.floor(1000 + Math.random() * 9000);
-
-            document.getElementById('cartItemsList').innerHTML = '';
-            document.getElementById('checkoutForm').classList.add('hidden');
-            document.getElementById('cartFooter').classList.add('hidden');
-            document.getElementById('orderSuccess').classList.remove('hidden');
-
-            cart = [];
-            document.getElementById('cartBadge').textContent = '0';
-            document.getElementById('cartDrawerCount').textContent = '0';
-            document.getElementById('checkoutForm').reset();
-        }
-
-        function finishOrderAndClose() {
-            document.getElementById('orderSuccess').classList.add('hidden');
-            updateCartUI();
-            closeCart();
-        }
-
-        let toastTimeout;
-        function showToast(text) {
-            const toast = document.getElementById('toast');
-            document.getElementById('toastText').textContent = text;
-            toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
-            clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
-            }, 2500);
-        }
-    </script>
+    renderCategories();
+    renderCatalog();
+    updateCartUI();
+  </script>
 </body>
 </html>
